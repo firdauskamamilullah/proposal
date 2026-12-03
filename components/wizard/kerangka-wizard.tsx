@@ -362,7 +362,7 @@ export function KerangkaWizard({
     DAFTAR_TAHAP_WIZARD.find((t) => t.nomor === tahapAktif)?.judul ?? "";
 
   return (
-    <div className="space-y-5 pb-24 print:pb-0 sm:pb-8">
+    <div className="space-y-5 pb-24 print:m-0 print:space-y-0 print:p-0 sm:pb-8">
       {/* Header & Navigasi Kembali */}
       <div className="flex flex-col gap-3 print:hidden sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
@@ -499,7 +499,7 @@ export function KerangkaWizard({
       </div>
 
       {/* Konten Tahap Aktif */}
-      <Card className="print:border-0 print:shadow-none">
+      <Card className="print:block print:gap-0 print:overflow-visible print:rounded-none print:border-0 print:bg-transparent print:py-0 print:shadow-none print:ring-0">
         <CardHeader className="print:hidden">
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -520,7 +520,7 @@ export function KerangkaWizard({
           </div>
         </CardHeader>
 
-        <CardContent className="print:px-0">
+        <CardContent className="print:p-0">
           {tahapAktif === 1 ? (
             <Tahap1Informasi
               nilai={state1}

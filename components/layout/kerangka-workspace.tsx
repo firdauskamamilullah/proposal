@@ -182,7 +182,7 @@ export function KerangkaWorkspace({
   );
 
   return (
-    <div className="flex min-h-dvh bg-background text-foreground">
+    <div className="flex min-h-dvh bg-background text-foreground print:block print:min-h-0 print:bg-transparent">
       {/* Sidebar Desktop */}
       <aside className="hidden w-64 shrink-0 border-r border-sidebar-border bg-sidebar lg:block print:hidden">
         <div className="sticky top-0 h-dvh">{isiSidebar}</div>
@@ -216,7 +216,7 @@ export function KerangkaWorkspace({
       ) : null}
 
       {/* Area Konten Utama */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col print:block">
         <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6 print:hidden">
           <div className="flex min-w-0 items-center gap-2.5">
             <Button
@@ -330,7 +330,7 @@ export function KerangkaWorkspace({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 print:m-0 print:max-w-none print:p-0">
           {children}
         </main>
       </div>
