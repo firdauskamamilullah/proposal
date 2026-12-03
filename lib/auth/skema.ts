@@ -97,14 +97,14 @@ export function labelPeran(peran: PeranAnggota): string {
 }
 
 export function ruteBerandaUntukPeran(peran: PeranAnggota): string {
-  // Fase 1 berfokus pada Dashboard Departemen (/dashboard) untuk semua akun yang masuk.
   switch (peran) {
+    case "admin":
+      return "/admin/pengguna";
     case "koordinator_departemen":
     case "bph":
     case "bem":
     case "dpm":
     case "kemahasiswaan":
-    case "admin":
       return "/dashboard";
   }
 }

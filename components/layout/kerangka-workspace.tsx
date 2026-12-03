@@ -4,9 +4,13 @@ import {
   Bell,
   CheckCheck,
   FlaskConical,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Users,
   X,
 } from "lucide-react";
 import Image from "next/image";
@@ -48,6 +52,7 @@ export function KerangkaWorkspace({
   const pathname = usePathname();
   const router = useRouter();
   const [menuTerbuka, setMenuTerbuka] = useState(false);
+  const [sidebarCiut, setSidebarCiut] = useState(false);
   const [loncengTerbuka, setLoncengTerbuka] = useState(false);
   const [, mulaiTransisi] = useTransition();
   const panelLoncengRef = useRef<HTMLDivElement | null>(null);
@@ -78,6 +83,15 @@ export function KerangkaWorkspace({
       label: "Dashboard",
       ikon: LayoutDashboard,
     },
+    ...(sesi.peran === "admin"
+      ? [
+          {
+            href: "/admin/pengguna",
+            label: "Manajemen User",
+            ikon: Users,
+          },
+        ]
+      : []),
     ...(tampilkanSimulasiDev
       ? [
           {
@@ -88,6 +102,13 @@ export function KerangkaWorkspace({
         ]
       : []),
   ];
+
+  const inisialPengguna = sesi.nama
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((bagian) => bagian[0]?.toUpperCase() ?? "")
+    .join("");
 
   const bukaNotifikasi = (n: Notifikasi) => {
     setLoncengTerbuka(false);
@@ -109,83 +130,142 @@ export function KerangkaWorkspace({
     });
   };
 
-  const isiSidebar = (
-    <div className="flex h-full flex-col justify-between p-4">
-      <div className="space-y-6">
-        <div className="flex items-center gap-3 px-2">
-          <div className="size-10 shrink-0 overflow-hidden rounded-full bg-card">
-            <Image
-              src="/images/logo-himtekbi.png"
-              alt="Logo HIMTEKBI"
-              width={40}
-              height={40}
-              className="size-full scale-[1.03] object-cover object-top"
-            />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-sidebar-foreground">
-              HIMTEKBI Workspace
-            </p>
-            <p className="truncate text-xs text-muted-foreground">
-              {sesi.departemenNama ?? labelPeran(sesi.peran)}
-            </p>
-          </div>
-        </div>
+  const renderIsiSidebar = (ciut: boolean) => {
+    const aktifUbahSandi =
+      pathname === "/akun/password" || pathname.startsWith("/akun/password/");
 
-        <nav aria-label="Navigasi utama" className="space-y-1">
-          {itemNavigasi.map((item) => {
-            const aktif =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
-            const Ikon = item.ikon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuTerbuka(false)}
-                aria-current={aktif ? "page" : undefined}
-                className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
-                  aktif
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/80 hover:bg-muted hover:text-sidebar-foreground"
-                }`}
-              >
-                <Ikon className="size-4 shrink-0" aria-hidden="true" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-
-      <div className="space-y-3 border-t border-sidebar-border pt-4">
-        <div className="rounded-lg bg-card p-3 ring-1 ring-border">
-          <p className="truncate text-sm font-medium text-foreground">{sesi.nama}</p>
-          <p className="truncate text-xs text-muted-foreground">{sesi.email}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            <Badge variant="secondary">{labelPeran(sesi.peran)}</Badge>
-            {sesi.modeDemo ? <Badge variant="outline">Pratinjau</Badge> : null}
-          </div>
-        </div>
-
-        <form action={aksiLogout}>
-          <Button
-            type="submit"
-            variant="outline"
-            className="min-h-11 w-full justify-start gap-2.5"
+    return (
+      <div
+        className={`flex h-full flex-col justify-between ${
+          ciut ? "p-3" : "p-4"
+        }`}
+      >
+        <div className="space-y-6">
+          <div
+            className={`flex items-center ${
+              ciut ? "justify-center px-0" : "gap-3 px-2"
+            }`}
           >
-            <LogOut className="size-4" aria-hidden="true" />
-            Keluar
-          </Button>
-        </form>
+            <div className="size-10 shrink-0 overflow-hidden rounded-full bg-card">
+              <Image
+                src="/images/logo-himtekbi.png"
+                alt="Logo HIMTEKBI"
+                width={40}
+                height={40}
+                className="size-full scale-[1.03] object-cover object-top"
+              />
+            </div>
+            {!ciut ? (
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-sidebar-foreground">
+                  HIMTEKBI Workspace
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {sesi.departemenNama ?? labelPeran(sesi.peran)}
+                </p>
+              </div>
+            ) : null}
+          </div>
+
+          <nav aria-label="Navigasi utama" className="space-y-1">
+            {itemNavigasi.map((item) => {
+              const aktif =
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const Ikon = item.ikon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  title={ciut ? item.label : undefined}
+                  aria-label={item.label}
+                  onClick={() => setMenuTerbuka(false)}
+                  aria-current={aktif ? "page" : undefined}
+                  className={`flex min-h-11 items-center rounded-lg text-sm font-medium transition-colors ${
+                    ciut ? "justify-center px-0" : "gap-3 px-3"
+                  } ${
+                    aktif
+                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                      : "text-sidebar-foreground/80 hover:bg-muted hover:text-sidebar-foreground"
+                  }`}
+                >
+                  <Ikon className="size-4 shrink-0" aria-hidden="true" />
+                  {!ciut ? <span>{item.label}</span> : null}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="space-y-2.5 border-t border-sidebar-border pt-4">
+          {ciut ? (
+            <div
+              title={`${sesi.nama} (${labelPeran(sesi.peran)})`}
+              className="mx-auto flex size-10 items-center justify-center rounded-lg bg-card text-xs font-semibold text-foreground ring-1 ring-border"
+            >
+              {inisialPengguna || "U"}
+            </div>
+          ) : (
+            <div className="rounded-lg bg-card p-3 ring-1 ring-border">
+              <p className="truncate text-sm font-medium text-foreground">
+                {sesi.nama}
+              </p>
+              <p className="truncate text-xs text-muted-foreground">
+                {sesi.email}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <Badge variant="secondary">{labelPeran(sesi.peran)}</Badge>
+                {sesi.modeDemo ? <Badge variant="outline">Pratinjau</Badge> : null}
+              </div>
+            </div>
+          )}
+
+          {/* Menu Ubah Kata Sandi tepat di bawah bagian profil */}
+          <Link
+            href="/akun/password"
+            title={ciut ? "Ubah Kata Sandi" : undefined}
+            aria-label="Ubah Kata Sandi"
+            onClick={() => setMenuTerbuka(false)}
+            aria-current={aktifUbahSandi ? "page" : undefined}
+            className={`flex min-h-11 w-full items-center rounded-lg border text-sm font-medium transition-colors ${
+              ciut ? "justify-center px-0" : "justify-start gap-2.5 px-3"
+            } ${
+              aktifUbahSandi
+                ? "border-primary/40 bg-sidebar-accent text-sidebar-accent-foreground"
+                : "border-border bg-card text-foreground hover:bg-muted"
+            }`}
+          >
+            <KeyRound className="size-4 shrink-0" aria-hidden="true" />
+            {!ciut ? <span>Ubah Kata Sandi</span> : null}
+          </Link>
+
+          <form action={aksiLogout}>
+            <Button
+              type="submit"
+              variant="outline"
+              title={ciut ? "Keluar" : undefined}
+              aria-label="Keluar"
+              className={`min-h-11 w-full ${
+                ciut ? "justify-center px-0" : "justify-start gap-2.5"
+              }`}
+            >
+              <LogOut className="size-4 shrink-0" aria-hidden="true" />
+              {!ciut ? <span>Keluar</span> : null}
+            </Button>
+          </form>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="flex min-h-dvh bg-background text-foreground print:block print:min-h-0 print:bg-transparent">
-      {/* Sidebar Desktop */}
-      <aside className="hidden w-64 shrink-0 border-r border-sidebar-border bg-sidebar lg:block print:hidden">
-        <div className="sticky top-0 h-dvh">{isiSidebar}</div>
+      {/* Sidebar Desktop (dapat diperkecil & diperlebar) */}
+      <aside
+        className={`hidden shrink-0 border-r border-sidebar-border bg-sidebar transition-[width] duration-200 lg:block print:hidden ${
+          sidebarCiut ? "w-20" : "w-64"
+        }`}
+      >
+        <div className="sticky top-0 h-dvh">{renderIsiSidebar(sidebarCiut)}</div>
       </aside>
 
       {/* Drawer Mobile */}
@@ -210,7 +290,7 @@ export function KerangkaWorkspace({
                 <X className="size-5" />
               </Button>
             </div>
-            <div className="flex-1 overflow-y-auto">{isiSidebar}</div>
+            <div className="flex-1 overflow-y-auto">{renderIsiSidebar(false)}</div>
           </aside>
         </div>
       ) : null}
@@ -228,6 +308,21 @@ export function KerangkaWorkspace({
               className="min-h-11 min-w-11 lg:hidden"
             >
               <Menu className="size-5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setSidebarCiut((v) => !v)}
+              aria-label={sidebarCiut ? "Perlebar sidebar" : "Perkecil sidebar"}
+              title={sidebarCiut ? "Perlebar sidebar" : "Perkecil sidebar"}
+              className="hidden min-h-11 min-w-11 lg:inline-flex"
+            >
+              {sidebarCiut ? (
+                <PanelLeftOpen className="size-5" aria-hidden="true" />
+              ) : (
+                <PanelLeftClose className="size-5" aria-hidden="true" />
+              )}
             </Button>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-foreground lg:hidden">
@@ -330,7 +425,7 @@ export function KerangkaWorkspace({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 print:m-0 print:max-w-none print:p-0">
+        <main className="w-full flex-1 px-4 py-6 sm:px-6 print:m-0 print:max-w-none print:p-0">
           {children}
         </main>
       </div>

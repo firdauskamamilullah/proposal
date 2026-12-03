@@ -9,6 +9,8 @@ import {
   NAMA_COOKIE_DEMO,
   ruteBerandaUntukPeran,
 } from "@/lib/auth/skema";
+import { ambilKataSandiPreviewAkun } from "@/lib/data/pengguna";
+import { bacaPreviewDatabase } from "@/lib/data/preview-store";
 import { apakahSupabaseTerkonfigurasi } from "@/lib/supabase/env";
 import { buatKlienSupabaseServer } from "@/lib/supabase/server";
 import type { PeranAnggota } from "@/lib/types/database";
@@ -44,11 +46,43 @@ export async function aksiLogin(
       };
     }
 
+    const normal = email.trim().toLowerCase();
+    const db = bacaPreviewDatabase();
+    const anggotaPreview = db.anggota.find(
+      (a) => a.email.trim().toLowerCase() === normal,
+    );
+
+    if (anggotaPreview) {
+      if (!anggotaPreview.aktif) {
+        return {
+          sukses: false,
+          pesan: "Akun sedang dinonaktifkan oleh admin.",
+        };
+      }
+      const sandiBenar = ambilKataSandiPreviewAkun(db, normal);
+      if (kataSandi !== sandiBenar) {
+        return {
+          sukses: false,
+          pesan: "Email atau kata sandi salah. Silakan periksa kembali.",
+        };
+      }
+
+      const cookieStore = await cookies();
+      cookieStore.set(NAMA_COOKIE_DEMO, anggotaPreview.email, {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 7,
+      });
+
+      redirect(ruteBerandaUntukPeran(anggotaPreview.peran));
+    }
+
     const akunDemo = cariAkunDemoDenganEmail(email);
     if (!akunDemo) {
       return {
         sukses: false,
-        pesan: "Email tidak ditemukan di daftar akun contoh. Pilih salah satu akun demo di bawah.",
+        pesan: "Email tidak ditemukan. Hubungi admin HIMTEKBI bila belum memiliki akun.",
       };
     }
 

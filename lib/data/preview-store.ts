@@ -36,6 +36,8 @@ export interface PreviewDatabase {
   persetujuan: Persetujuan[];
   riwayat_aktivitas: RiwayatAktivitas[];
   notifikasi: Notifikasi[];
+  /** Peta email -> kata sandi khusus mode pratinjau lokal (non-produksi). */
+  kata_sandi_demo?: Record<string, string>;
 }
 
 function lokasiBerkasPreview(): string {
@@ -243,6 +245,14 @@ function buatDataAwalPreview(): PreviewDatabase {
       },
     ],
     notifikasi: [],
+    kata_sandi_demo: {
+      "admin@himtekbi.contoh": "demo1234",
+      "ketua@himtekbi.contoh": "demo1234",
+      "ristek@himtekbi.contoh": "demo1234",
+      "psdm@himtekbi.contoh": "demo1234",
+      "siti@himtekbi.contoh": "password123",
+      "dimas@himtekbi.contoh": "password123",
+    },
   };
 }
 
