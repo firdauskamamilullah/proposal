@@ -51,6 +51,7 @@
   --color-naskah-hijau-sampul-muda: var(--naskah-hijau-sampul-muda);
   --color-naskah-oranye-sampul: var(--naskah-oranye-sampul);
   --color-naskah-siku-sampul: var(--naskah-siku-sampul);
+  --color-naskah-header: var(--naskah-header);
   --color-naskah-putih: var(--naskah-putih);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);

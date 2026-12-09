@@ -99,7 +99,7 @@ export function DialogBuatProker({
             <DialogDescription>
               Proker dibuat sebagai <strong>Draft</strong> untuk{" "}
               <span className="font-medium text-foreground">{departemenNama}</span>.
-              Anda akan diarahkan ke wizard proposal 10 tahap.
+              Anda akan diarahkan ke wizard proposal 5 tahap.
             </DialogDescription>
           </DialogHeader>
 

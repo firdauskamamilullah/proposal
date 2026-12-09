@@ -29,17 +29,21 @@ export interface DataWizardProposal {
 }
 
 export const DAFTAR_TAHAP_WIZARD = [
-  { nomor: 1, judul: "Informasi Kegiatan" },
-  { nomor: 2, judul: "Persetujuan & TTD" },
-  { nomor: 3, judul: "Latar Belakang" },
-  { nomor: 4, judul: "Waktu Pelaksanaan" },
-  { nomor: 5, judul: "Kepanitiaan" },
-  { nomor: 6, judul: "RAB" },
-  { nomor: 7, judul: "Susunan Acara" },
-  { nomor: 8, judul: "Lampiran" },
-  { nomor: 9, judul: "Review" },
-  { nomor: 10, judul: "Submit" },
+  { nomor: 1, judul: "Info & Pengesahan" },
+  { nomor: 2, judul: "Narasi & Waktu" },
+  { nomor: 3, judul: "Panitia & RAB" },
+  { nomor: 4, judul: "Acara & Lampiran" },
+  { nomor: 5, judul: "Pratinjau & Ajukan" },
 ] as const;
+
+/**
+ * Mengubah nilai tahap tersimpan (termasuk format lama 1–10) menjadi rentang baru 1–5.
+ */
+export function normalisasiTahapWizard(tahap: number): number {
+  if (!Number.isFinite(tahap) || tahap <= 1) return 1;
+  if (tahap > 5) return Math.min(5, Math.ceil(tahap / 2));
+  return Math.floor(tahap);
+}
 
 export const CONTOH_SIE_PANITIA = [
   "Sie Acara",

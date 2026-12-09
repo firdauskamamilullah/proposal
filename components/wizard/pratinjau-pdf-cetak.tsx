@@ -76,62 +76,68 @@ export function PratinjauPdfCetak({
   }, [urlBerkas]);
 
   return (
-    <div className="space-y-3 rounded border border-naskah-garis/30 p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-[11pt] font-semibold">
-          <FileText className="size-4 shrink-0" aria-hidden="true" />
-          <span>{judul}</span>
-        </div>
+    <figure className="space-y-2 text-center">
+      <div className="flex justify-end print:hidden">
         <a
           href={urlBerkas}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 font-sans text-xs font-medium text-primary hover:underline print:hidden"
+          className="inline-flex items-center gap-1 font-sans text-xs font-medium text-primary hover:underline"
         >
           <ExternalLink className="size-3.5" aria-hidden="true" />
           Buka PDF asli
         </a>
       </div>
 
-      {status === "memuat" ? (
-        <div className="flex items-center justify-center gap-2 rounded border border-border bg-muted/20 py-8 font-sans text-xs text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          <span>Menyiapkan halaman PDF untuk pratinjau dan cetak…</span>
-        </div>
-      ) : null}
+      <div className="border border-naskah-garis bg-naskah-kertas p-2">
+        {status === "memuat" ? (
+          <div className="flex items-center justify-center gap-2 bg-muted/20 py-8 font-sans text-xs text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <span>Menyiapkan halaman PDF untuk pratinjau dan cetak…</span>
+          </div>
+        ) : null}
 
-      {status === "siap" && halamanGambar.length > 0 ? (
-        <div className="space-y-3">
-          {halamanGambar.map((src, idx) => (
-            <div
-              key={`${judul}-hal-${idx + 1}`}
-              className="break-inside-avoid space-y-1 text-center"
-            >
-              {halamanGambar.length > 1 ? (
-                <p className="font-sans text-[10px] text-muted-foreground">
-                  Halaman {idx + 1} dari {halamanGambar.length}
-                </p>
-              ) : null}
-              <Image
-                src={src}
-                alt={`${judul} - Halaman ${idx + 1}`}
-                unoptimized
-                loading="eager"
-                width={1200}
-                height={1697}
-                className="mx-auto h-auto max-h-[22cm] w-auto max-w-full rounded border border-naskah-garis/30 object-contain"
-              />
-            </div>
-          ))}
-        </div>
-      ) : null}
+        {status === "siap" && halamanGambar.length > 0 ? (
+          <div className="space-y-3">
+            {halamanGambar.map((src, idx) => (
+              <div
+                key={`${judul}-hal-${idx + 1}`}
+                className="break-inside-avoid space-y-1 text-center"
+              >
+                {halamanGambar.length > 1 ? (
+                  <p className="font-sans text-[10px] text-muted-foreground">
+                    Halaman {idx + 1} dari {halamanGambar.length}
+                  </p>
+                ) : null}
+                <Image
+                  src={src}
+                  alt={`${judul} - Halaman ${idx + 1}`}
+                  unoptimized
+                  loading="eager"
+                  width={1200}
+                  height={1697}
+                  className="mx-auto block h-auto max-h-[22cm] w-auto max-w-full object-contain"
+                />
+              </div>
+            ))}
+          </div>
+        ) : null}
 
-      {status === "gagal" ? (
-        <p className="text-[10pt] italic text-muted-foreground">
-          Dokumen PDF terlampir: {judul}. (Klik &ldquo;Buka PDF asli&rdquo; untuk
-          melihat berkas).
-        </p>
-      ) : null}
-    </div>
+        {status === "gagal" ? (
+          <p className="py-4 text-center text-[10pt] italic text-muted-foreground">
+            Dokumen PDF terlampir. (Klik &ldquo;Buka PDF asli&rdquo; untuk melihat
+            berkas).
+          </p>
+        ) : null}
+      </div>
+
+      <figcaption
+        className="flex items-center justify-center gap-1.5 text-center text-[11pt] font-normal text-naskah-tinta"
+        style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
+      >
+        <FileText className="size-3.5 shrink-0 print:hidden" aria-hidden="true" />
+        <span>{judul}</span>
+      </figcaption>
+    </figure>
   );
 }

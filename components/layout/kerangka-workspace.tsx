@@ -3,6 +3,7 @@
 import {
   Bell,
   CheckCheck,
+  ChevronRight,
   FlaskConical,
   KeyRound,
   LayoutDashboard,
@@ -130,6 +131,47 @@ export function KerangkaWorkspace({
     });
   };
 
+  const kelasTautanSidebar = (aktif: boolean, ciut: boolean) =>
+    `group flex min-h-11 w-full items-center rounded-xl text-sm font-medium transition-all ${
+      ciut ? "justify-center px-0" : "justify-between gap-2.5 px-3 py-2"
+    } ${
+      aktif
+        ? "bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-sm"
+        : "text-muted-foreground hover:bg-muted/80 hover:text-sidebar-foreground"
+    }`;
+
+  const renderIsiItemSidebar = (
+    Ikon: typeof LayoutDashboard,
+    label: string,
+    aktif: boolean,
+    ciut: boolean,
+  ) => (
+    <>
+      <span className="flex min-w-0 items-center gap-3">
+        <span
+          className={`flex size-7 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+            aktif
+              ? "border-sidebar-primary-foreground/30 bg-sidebar-primary-foreground/10 text-sidebar-primary-foreground"
+              : "border-border/80 bg-card text-muted-foreground group-hover:border-border group-hover:text-sidebar-foreground"
+          }`}
+        >
+          <Ikon className="size-4 shrink-0" aria-hidden="true" />
+        </span>
+        {!ciut ? <span className="truncate">{label}</span> : null}
+      </span>
+      {!ciut ? (
+        <ChevronRight
+          className={`size-4 shrink-0 transition-transform ${
+            aktif
+              ? "text-sidebar-primary-foreground"
+              : "text-muted-foreground/70 group-hover:translate-x-0.5 group-hover:text-sidebar-foreground"
+          }`}
+          aria-hidden="true"
+        />
+      ) : null}
+    </>
+  );
+
   const renderIsiSidebar = (ciut: boolean) => {
     const aktifUbahSandi =
       pathname === "/akun/password" || pathname.startsWith("/akun/password/");
@@ -167,11 +209,10 @@ export function KerangkaWorkspace({
             ) : null}
           </div>
 
-          <nav aria-label="Navigasi utama" className="space-y-1">
+          <nav aria-label="Navigasi utama" className="space-y-1.5">
             {itemNavigasi.map((item) => {
               const aktif =
                 pathname === item.href || pathname.startsWith(`${item.href}/`);
-              const Ikon = item.ikon;
               return (
                 <Link
                   key={item.href}
@@ -180,16 +221,9 @@ export function KerangkaWorkspace({
                   aria-label={item.label}
                   onClick={() => setMenuTerbuka(false)}
                   aria-current={aktif ? "page" : undefined}
-                  className={`flex min-h-11 items-center rounded-lg text-sm font-medium transition-colors ${
-                    ciut ? "justify-center px-0" : "gap-3 px-3"
-                  } ${
-                    aktif
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                      : "text-sidebar-foreground/80 hover:bg-muted hover:text-sidebar-foreground"
-                  }`}
+                  className={kelasTautanSidebar(aktif, ciut)}
                 >
-                  <Ikon className="size-4 shrink-0" aria-hidden="true" />
-                  {!ciut ? <span>{item.label}</span> : null}
+                  {renderIsiItemSidebar(item.ikon, item.label, aktif, ciut)}
                 </Link>
               );
             })}
@@ -205,7 +239,7 @@ export function KerangkaWorkspace({
               {inisialPengguna || "U"}
             </div>
           ) : (
-            <div className="rounded-lg bg-card p-3 ring-1 ring-border">
+            <div className="rounded-lg border border-border bg-secondary/55 p-3">
               <p className="truncate text-sm font-medium text-foreground">
                 {sesi.nama}
               </p>
@@ -226,16 +260,9 @@ export function KerangkaWorkspace({
             aria-label="Ubah Kata Sandi"
             onClick={() => setMenuTerbuka(false)}
             aria-current={aktifUbahSandi ? "page" : undefined}
-            className={`flex min-h-11 w-full items-center rounded-lg border text-sm font-medium transition-colors ${
-              ciut ? "justify-center px-0" : "justify-start gap-2.5 px-3"
-            } ${
-              aktifUbahSandi
-                ? "border-primary/40 bg-sidebar-accent text-sidebar-accent-foreground"
-                : "border-border bg-card text-foreground hover:bg-muted"
-            }`}
+            className={kelasTautanSidebar(aktifUbahSandi, ciut)}
           >
-            <KeyRound className="size-4 shrink-0" aria-hidden="true" />
-            {!ciut ? <span>Ubah Kata Sandi</span> : null}
+            {renderIsiItemSidebar(KeyRound, "Ubah Kata Sandi", aktifUbahSandi, ciut)}
           </Link>
 
           <form action={aksiLogout}>
@@ -297,7 +324,7 @@ export function KerangkaWorkspace({
 
       {/* Area Konten Utama */}
       <div className="flex min-w-0 flex-1 flex-col print:block">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6 print:hidden">
+        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-border bg-card px-4 shadow-2xs sm:px-6 print:hidden">
           <div className="flex min-w-0 items-center gap-2.5">
             <Button
               type="button"

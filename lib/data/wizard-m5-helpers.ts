@@ -257,67 +257,67 @@ export function periksaKelengkapanProposal({
     },
     {
       kode: "tanda_tangan",
-      tahap: 2,
+      tahap: 1,
       label: "Persetujuan & Tanda Tangan",
       lengkap: ttdLengkap,
       wajibUntukSubmit: true,
       pesan: ttdLengkap
         ? `${penandatangan.length} penandatangan dan Ketua Pelaksana sudah ditetapkan.`
-        : "Pilih Ketua Pelaksana dan pastikan daftar penandatangan terisi di Tahap 2.",
+        : "Pilih Ketua Pelaksana dan pastikan daftar penandatangan terisi di Tahap 1.",
     },
     {
       kode: "narasi",
-      tahap: 3,
+      tahap: 2,
       label: "Latar Belakang, Tujuan, Sasaran",
       lengkap: narasiLengkap,
       wajibUntukSubmit: true,
       pesan: narasiLengkap
         ? "Latar belakang, tujuan, dan sasaran telah terisi."
-        : "Lengkapi latar belakang, minimal 1 tujuan, dan sasaran di Tahap 3.",
+        : "Lengkapi latar belakang, minimal 1 tujuan, dan sasaran di Tahap 2.",
     },
     {
       kode: "waktu",
-      tahap: 4,
+      tahap: 2,
       label: "Waktu & Tempat Pelaksanaan",
       lengkap: waktuLengkap,
       wajibUntukSubmit: true,
       pesan: waktuLengkap
         ? "Minimal 1 jadwal pelaksanaan sudah terisi."
-        : "Isi tanggal dan tempat pelaksanaan di Tahap 4.",
+        : "Isi tanggal dan tempat pelaksanaan di Tahap 2.",
     },
     {
       kode: "panitia",
-      tahap: 5,
+      tahap: 3,
       label: "Susunan Kepanitiaan",
       lengkap: panitiaLengkap,
       wajibUntukSubmit: true,
       pesan: panitiaLengkap
         ? `${panitia.length} anggota panitia tercatat.`
-        : "Tambahkan minimal 1 panitia pelaksana di Tahap 5.",
+        : "Tambahkan minimal 1 panitia pelaksana di Tahap 3.",
     },
     {
       kode: "rab",
-      tahap: 6,
+      tahap: 3,
       label: "Rencana Anggaran Biaya (RAB)",
       lengkap: rabLengkap,
       wajibUntukSubmit: true,
       pesan: rabLengkap
         ? `${rabitem.length} baris anggaran telah dicatat.`
-        : "Tambahkan minimal 1 baris pemasukan atau pengeluaran di Tahap 6.",
+        : "Tambahkan minimal 1 baris pemasukan atau pengeluaran di Tahap 3.",
     },
     {
       kode: "rundown",
-      tahap: 7,
+      tahap: 4,
       label: "Susunan Acara (Rundown Hari H)",
       lengkap: rundownLengkap,
       wajibUntukSubmit: true,
       pesan: rundownLengkap
         ? "Rundown hari H sudah tersedia."
-        : "Tambahkan minimal 1 agenda rundown hari H di Tahap 7.",
+        : "Tambahkan minimal 1 agenda rundown hari H di Tahap 4.",
     },
     {
       kode: "lampiran",
-      tahap: 8,
+      tahap: 4,
       label: "Lampiran (CV, Flyer, Banner, Sertifikat)",
       lengkap: lampiranLengkap,
       wajibUntukSubmit: false,

@@ -305,10 +305,12 @@ export function PanelManajemenUser({
             {DAFTAR_PERAN_DENGAN_FUNGSI.map((item) => (
               <div
                 key={item.peran}
-                className="rounded-lg border border-border bg-muted/30 p-3 text-xs"
+                className="rounded-lg border border-border border-l-4 border-l-primary bg-secondary/50 p-3 text-xs"
               >
-                <p className="font-semibold text-foreground">{item.label}</p>
-                <p className="mt-1 leading-relaxed text-muted-foreground">
+                <Badge variant="secondary" className="mb-1.5 font-semibold">
+                  {item.label}
+                </Badge>
+                <p className="leading-relaxed text-muted-foreground">
                   {item.fungsi}
                 </p>
               </div>
@@ -454,7 +456,7 @@ export function PanelManajemenUser({
               <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-border bg-muted/40 text-xs text-muted-foreground">
+                    <tr className="border-b border-border bg-muted/75 text-xs text-foreground">
                       <th className="px-3 py-2.5 font-semibold">Nama & Email</th>
                       <th className="px-3 py-2.5 font-semibold">Peran</th>
                       <th className="px-3 py-2.5 font-semibold">

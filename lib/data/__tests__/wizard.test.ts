@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { AKUN_DEMO_CONTOH } from "@/lib/auth/skema";
 import { ambilDataWizardProposal, simpanTahap5Wizard } from "../wizard";
 import {
+  DAFTAR_TAHAP_WIZARD,
   cariDuplikatPanitia,
   hitungKataTeks,
+  normalisasiTahapWizard,
   susunPenandatanganOtomatis,
   urutkanPanitiaBaku,
 } from "../wizard-helpers";
@@ -125,5 +127,18 @@ describe("Wizard Proposal Tahap 1–5 (M4)", () => {
       (p) => p.kelompok === "pimpinan" || p.kelompok === "steering",
     ).length;
     expect(jumlahTerkunciSesudah).toBe(jumlahTerkunciAwal);
+  });
+
+  it("menyediakan 5 tahap wizard dan menormalisasi tahap lama ke rentang 1–5", () => {
+    expect(DAFTAR_TAHAP_WIZARD).toHaveLength(5);
+    expect(DAFTAR_TAHAP_WIZARD.map((t) => t.nomor)).toEqual([1, 2, 3, 4, 5]);
+    expect(normalisasiTahapWizard(0)).toBe(1);
+    expect(normalisasiTahapWizard(1)).toBe(1);
+    expect(normalisasiTahapWizard(2)).toBe(2);
+    expect(normalisasiTahapWizard(5)).toBe(5);
+    expect(normalisasiTahapWizard(6)).toBe(3);
+    expect(normalisasiTahapWizard(8)).toBe(4);
+    expect(normalisasiTahapWizard(10)).toBe(5);
+    expect(normalisasiTahapWizard(12)).toBe(5);
   });
 });

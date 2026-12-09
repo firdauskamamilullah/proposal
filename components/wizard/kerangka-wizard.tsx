@@ -4,14 +4,16 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Check,
   CheckCircle2,
+  ChevronRight,
   Cloud,
   CloudOff,
   Loader2,
   Lock,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import {
   aksiCatatTahapWizard,
   aksiSimpanTahap1,
@@ -49,6 +51,7 @@ import { Tahap10Submit } from "@/components/wizard/tahap-10-submit";
 import { useAutosave } from "@/components/wizard/use-autosave";
 import {
   DAFTAR_TAHAP_WIZARD,
+  normalisasiTahapWizard,
   type DataWizardProposal,
 } from "@/lib/data/wizard-helpers";
 import { susunLinimasaOtomatis } from "@/lib/data/wizard-m5-helpers";
@@ -78,12 +81,9 @@ export function KerangkaWizard({
   awal,
   bolehEditSteering,
 }: KerangkaWizardProps) {
-  const [tahapAktif, setTahapAktif] = useState<number>(
-    Math.min(10, Math.max(1, awal.dokumen.tahap_form_terakhir)),
-  );
-  const [tahapTerbuka, setTahapTerbuka] = useState<number>(
-    Math.min(10, Math.max(1, awal.dokumen.tahap_form_terakhir)),
-  );
+  const tahapAwal = normalisasiTahapWizard(awal.dokumen.tahap_form_terakhir);
+  const [tahapAktif, setTahapAktif] = useState<number>(tahapAwal);
+  const [tahapTerbuka, setTahapTerbuka] = useState<number>(tahapAwal);
 
   const [state1, setState1] = useState<StateTahap1>({
     nama: awal.kegiatan.nama,
@@ -266,10 +266,10 @@ export function KerangkaWizard({
     if (!awal.bisaEdit) return true;
 
     if (tahap === 1) {
-      const cek = tahap1Skema.safeParse(state1);
-      if (!cek.success) {
+      const cek1 = tahap1Skema.safeParse(state1);
+      if (!cek1.success) {
         const peta: Partial<Record<keyof StateTahap1, string>> = {};
-        for (const issue of cek.error.issues) {
+        for (const issue of cek1.error.issues) {
           const kunci = issue.path[0] as keyof StateTahap1 | undefined;
           if (kunci) peta[kunci] = issue.message;
         }
@@ -277,24 +277,24 @@ export function KerangkaWizard({
         return false;
       }
       setGalat1({});
-      return simpanSekarang(() => aksiSimpanTahap1(awal.kegiatan.id, state1));
-    }
 
-    if (tahap === 2) {
-      const cek = tahap2Skema.safeParse(state2);
-      if (!cek.success) {
-        setGalat2(cek.error.issues[0]?.message ?? "Lengkapi Tahap 2.");
+      const cek2 = tahap2Skema.safeParse(state2);
+      if (!cek2.success) {
+        setGalat2(cek2.error.issues[0]?.message ?? "Lengkapi bagian pengesahan & TTD.");
         return false;
       }
       setGalat2(undefined);
+
+      const ok1 = await simpanSekarang(() => aksiSimpanTahap1(awal.kegiatan.id, state1));
+      if (!ok1) return false;
       return simpanSekarang(() => aksiSimpanTahap2(awal.kegiatan.id, state2));
     }
 
-    if (tahap === 3) {
-      const cek = tahap3Skema.safeParse(state3);
-      if (!cek.success) {
+    if (tahap === 2) {
+      const cek3 = tahap3Skema.safeParse(state3);
+      if (!cek3.success) {
         const peta: Partial<Record<keyof StateTahap3, string>> = {};
-        for (const issue of cek.error.issues) {
+        for (const issue of cek3.error.issues) {
           const kunci = issue.path[0] as keyof StateTahap3 | undefined;
           if (kunci) peta[kunci] = issue.message;
         }
@@ -302,40 +302,39 @@ export function KerangkaWizard({
         return false;
       }
       setGalat3({});
-      return simpanSekarang(() => aksiSimpanTahap3(awal.kegiatan.id, state3));
-    }
 
-    if (tahap === 4) {
-      const cek = tahap4Skema.safeParse({ jadwal_pelaksanaan: state4 });
-      if (!cek.success) {
-        setGalat4(cek.error.issues[0]?.message ?? "Lengkapi jadwal pelaksanaan.");
+      const cek4 = tahap4Skema.safeParse({ jadwal_pelaksanaan: state4 });
+      if (!cek4.success) {
+        setGalat4(cek4.error.issues[0]?.message ?? "Lengkapi waktu & tempat pelaksanaan.");
         return false;
       }
       setGalat4(undefined);
+
+      const ok3 = await simpanSekarang(() => aksiSimpanTahap3(awal.kegiatan.id, state3));
+      if (!ok3) return false;
       return simpanSekarang(() =>
         aksiSimpanTahap4(awal.kegiatan.id, { jadwal_pelaksanaan: state4 }),
       );
     }
 
-    if (tahap === 5) {
-      const cek = tahap5Skema.safeParse({ panitia: state5 });
-      if (!cek.success) return false;
-      return simpanSekarang(() =>
+    if (tahap === 3) {
+      const cek5 = tahap5Skema.safeParse({ panitia: state5 });
+      if (!cek5.success) return false;
+      const cek6 = tahap6Skema.safeParse({ rabitem: state6 });
+      if (!cek6.success) return false;
+
+      const ok5 = await simpanSekarang(() =>
         aksiSimpanTahap5(awal.kegiatan.id, { panitia: state5 }),
       );
-    }
-
-    if (tahap === 6) {
-      const cek = tahap6Skema.safeParse({ rabitem: state6 });
-      if (!cek.success) return false;
+      if (!ok5) return false;
       return simpanSekarang(() =>
         aksiSimpanTahap6(awal.kegiatan.id, { rabitem: state6 }),
       );
     }
 
-    if (tahap === 7) {
-      const cek = tahap7Skema.safeParse(state7);
-      if (!cek.success) return false;
+    if (tahap === 4) {
+      const cek7 = tahap7Skema.safeParse(state7);
+      if (!cek7.success) return false;
       return simpanSekarang(() => aksiSimpanTahap7(awal.kegiatan.id, state7));
     }
 
@@ -343,17 +342,18 @@ export function KerangkaWizard({
   };
 
   const pindahKeTahap = async (tujuan: number) => {
-    if (tujuan < 1 || tujuan > 10 || tujuan === tahapAktif) return;
-    if (tujuan > tahapAktif) {
+    const tujuanNormal = normalisasiTahapWizard(tujuan);
+    if (tujuanNormal < 1 || tujuanNormal > 5 || tujuanNormal === tahapAktif) return;
+    if (tujuanNormal > tahapAktif) {
       const ok = await validasiDanSimpanTahap(tahapAktif);
       if (!ok) return;
     } else if (awal.bisaEdit) {
       await simpanSekarang();
     }
-    setTahapAktif(tujuan);
-    setTahapTerbuka((t) => Math.max(t, tujuan));
+    setTahapAktif(tujuanNormal);
+    setTahapTerbuka((t) => Math.max(t, tujuanNormal));
     if (awal.bisaEdit) {
-      void aksiCatatTahapWizard(awal.kegiatan.id, tujuan);
+      void aksiCatatTahapWizard(awal.kegiatan.id, tujuanNormal);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -449,52 +449,85 @@ export function KerangkaWizard({
         </div>
       ) : null}
 
-      {/* Stepper 10 Tahap: HP vs Desktop (PRD 7.3) */}
-      <div className="rounded-xl border border-border bg-card p-3 print:hidden sm:p-4">
-        <div className="space-y-2 md:hidden">
-          <div className="flex items-center justify-between text-xs font-semibold">
-            <span>
-              Langkah {tahapAktif} dari 10 · {labelTahapSekarang}
-            </span>
-            <span className="text-muted-foreground">{tahapAktif * 10}%</span>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full bg-primary transition-all"
-              style={{ width: `${tahapAktif * 10}%` }}
-            />
-          </div>
+      {/* Stepper Ikon Lingkaran 5 Tahap: tegas menunjukkan posisi aktif */}
+      <div className="rounded-xl border border-border bg-card px-4 py-4 shadow-xs print:hidden sm:px-6 sm:py-5">
+        <div className="mb-3 flex items-center justify-between gap-2 text-xs sm:hidden">
+          <span className="font-semibold text-foreground">
+            Tahap {tahapAktif} dari 5 · {labelTahapSekarang}
+          </span>
+          <span className="font-semibold text-primary">
+            {tahapAktif * 20}%
+          </span>
         </div>
 
-        <nav
-          aria-label="Tahapan proposal"
-          className="hidden grid-cols-5 gap-2 md:grid lg:grid-cols-10"
-        >
-          {DAFTAR_TAHAP_WIZARD.map((t) => {
-            const aktif = t.nomor === tahapAktif;
-            const terbuka = t.nomor <= tahapTerbuka;
-            return (
-              <button
-                key={t.nomor}
-                type="button"
-                disabled={!terbuka}
-                onClick={() => void pindahKeTahap(t.nomor)}
-                aria-current={aktif ? "step" : undefined}
-                className={`flex min-h-11 flex-col items-start justify-center rounded-lg border px-2.5 py-1.5 text-left text-xs transition-colors ${
-                  aktif
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : terbuka
-                      ? "border-border bg-background text-foreground hover:bg-muted"
-                      : "cursor-not-allowed border-border/50 bg-muted/40 text-muted-foreground opacity-60"
-                }`}
-              >
-                <span className="font-semibold">Tahap {t.nomor}</span>
-                <span className="line-clamp-1 text-[11px] opacity-90">
-                  {t.judul}
-                </span>
-              </button>
-            );
-          })}
+        <nav aria-label="Tahapan proposal" className="overflow-x-auto pb-1">
+          <ol className="mx-auto flex min-w-max items-start justify-between gap-1 sm:w-full sm:gap-2">
+            {DAFTAR_TAHAP_WIZARD.map((t, idx) => {
+              const aktif = t.nomor === tahapAktif;
+              const selesai = t.nomor < tahapAktif;
+              const terbuka = t.nomor <= tahapTerbuka;
+
+              return (
+                <Fragment key={t.nomor}>
+                  <li className="flex flex-1 flex-col items-center">
+                    <button
+                      type="button"
+                      disabled={!terbuka}
+                      onClick={() => void pindahKeTahap(t.nomor)}
+                      aria-current={aktif ? "step" : undefined}
+                      className={`group flex min-h-11 flex-col items-center gap-2 rounded-xl px-2 py-1 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        terbuka ? "cursor-pointer" : "cursor-not-allowed opacity-60"
+                      }`}
+                    >
+                      <span
+                        className={`flex size-10 items-center justify-center rounded-full text-sm font-bold transition-all sm:size-11 ${
+                          aktif
+                            ? "bg-primary text-primary-foreground ring-4 ring-primary/25 shadow-sm scale-105"
+                            : selesai
+                              ? "border-2 border-primary bg-accent text-accent-foreground group-hover:bg-primary/15"
+                              : terbuka
+                                ? "border-2 border-border bg-secondary text-foreground group-hover:border-primary/50"
+                                : "bg-muted text-muted-foreground"
+                        }`}
+                      >
+                        {selesai ? (
+                          <Check className="size-5 stroke-[2.5]" aria-hidden="true" />
+                        ) : (
+                          t.nomor
+                        )}
+                      </span>
+                      <span
+                        className={`max-w-[110px] text-xs leading-tight sm:max-w-none ${
+                          aktif
+                            ? "font-bold text-primary"
+                            : selesai
+                              ? "font-semibold text-foreground"
+                              : "font-medium text-muted-foreground"
+                        }`}
+                      >
+                        {t.judul}
+                      </span>
+                    </button>
+                  </li>
+
+                  {idx < DAFTAR_TAHAP_WIZARD.length - 1 ? (
+                    <li
+                      aria-hidden="true"
+                      className="flex items-center pt-4 sm:pt-4.5"
+                    >
+                      <ChevronRight
+                        className={`size-4 shrink-0 sm:size-5 ${
+                          t.nomor < tahapAktif
+                            ? "text-primary"
+                            : "text-muted-foreground/60"
+                        }`}
+                      />
+                    </li>
+                  ) : null}
+                </Fragment>
+              );
+            })}
+          </ol>
         </nav>
       </div>
 
@@ -504,16 +537,14 @@ export function KerangkaWizard({
           <div className="flex items-center justify-between gap-2">
             <div>
               <CardTitle>
-                Tahap {tahapAktif}: {labelTahapSekarang}
+                Tahap {tahapAktif} dari 5: {labelTahapSekarang}
               </CardTitle>
               <CardDescription>
-                {tahapAktif <= 7
+                {tahapAktif <= 3
                   ? "Perubahan tersimpan otomatis setelah jeda 2 detik."
-                  : tahapAktif === 8
-                    ? "Unggah berkas pendukung JPG, PNG, atau PDF maksimal 5 MB."
-                    : tahapAktif === 9
-                      ? "Pratinjau dokumen akhir proposal siap cetak atau simpan PDF."
-                      : "Periksa kelengkapan inti lalu ajukan proposal ke BPH."}
+                  : tahapAktif === 4
+                    ? "Susun rundown acara serta unggah lampiran JPG, PNG, atau PDF maks. 5 MB."
+                    : "Periksa pratinjau dokumen A4, unduh/cetak PDF, lalu ajukan ke BPH."}
               </CardDescription>
             </div>
             <Badge variant="outline">v{awal.dokumen.versi}</Badge>
@@ -522,188 +553,298 @@ export function KerangkaWizard({
 
         <CardContent className="print:p-0">
           {tahapAktif === 1 ? (
-            <Tahap1Informasi
-              nilai={state1}
-              departemenNama={awal.departemenNama}
-              daftarMitra={awal.daftarMitra}
-              bisaEdit={awal.bisaEdit}
-              galat={galat1}
-              onUbah={(baru) => {
-                setState1(baru);
-                setState3((s3) => ({ ...s3, target_peserta: baru.target_peserta }));
-                if (tahap1Skema.safeParse(baru).success) {
-                  jadwalkanAutosave(() =>
-                    aksiSimpanTahap1(awal.kegiatan.id, baru),
-                  );
-                }
-              }}
-            />
-          ) : tahapAktif === 2 ? (
-            <Tahap2TandaTangan
-              dokumenId={awal.dokumen.id}
-              nilai={state2}
-              kerjaSama={state1.kerja_sama}
-              mitra={mitraTerpilih}
-              daftarAnggota={awal.daftarAnggota}
-              daftarPejabat={awal.daftarPejabat}
-              bisaEdit={awal.bisaEdit}
-              galatKetua={galat2}
-              onUbah={(baru) => {
-                setState2(baru);
-                const ketua = awal.daftarAnggota.find(
-                  (a) => a.id === baru.ketua_pelaksana_id,
-                );
-                if (ketua) {
-                  setState5((panitiaLama) => {
-                    const idx = panitiaLama.findIndex(
-                      (p) =>
-                        p.kelompok === "inti" &&
-                        p.jabatan.toLowerCase() === "ketua pelaksana",
-                    );
-                    const barisKetua: Panitia = {
-                      id: idx >= 0 ? panitiaLama[idx]!.id : "pan-ketua",
-                      kegiatan_id: awal.kegiatan.id,
-                      anggota_id: ketua.id,
-                      nama: ketua.nama,
-                      identitas: ketua.nim ?? "",
-                      prodi: ketua.prodi ?? "",
-                      kelompok: "inti",
-                      sie: null,
-                      jabatan: "Ketua Pelaksana",
-                      urutan: idx >= 0 ? panitiaLama[idx]!.urutan : 5,
-                      dapat_sertifikat: true,
-                    };
-                    if (idx >= 0) {
-                      return panitiaLama.map((p, i) => (i === idx ? barisKetua : p));
+            <div className="space-y-8">
+              <div className="space-y-3">
+                <div className="border-b border-border pb-2">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Bagian 1 · Informasi Kegiatan
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Lengkapi identitas kegiatan, jenis program, dan mitra jika kerja sama.
+                  </p>
+                </div>
+                <Tahap1Informasi
+                  nilai={state1}
+                  departemenNama={awal.departemenNama}
+                  daftarMitra={awal.daftarMitra}
+                  bisaEdit={awal.bisaEdit}
+                  galat={galat1}
+                  onUbah={(baru) => {
+                    setState1(baru);
+                    setState3((s3) => ({ ...s3, target_peserta: baru.target_peserta }));
+                    if (tahap1Skema.safeParse(baru).success) {
+                      jadwalkanAutosave(() =>
+                        aksiSimpanTahap1(awal.kegiatan.id, baru),
+                      );
                     }
-                    return [...panitiaLama, barisKetua];
-                  });
-                }
-                if (tahap2Skema.safeParse(baru).success) {
-                  jadwalkanAutosave(() =>
-                    aksiSimpanTahap2(awal.kegiatan.id, baru),
-                  );
-                }
-              }}
-            />
+                  }}
+                />
+              </div>
+
+              <div className="space-y-3 border-t border-border pt-6">
+                <div className="border-b border-border pb-2">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Bagian 2 · Persetujuan &amp; Tanda Tangan
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Tetapkan Ketua Pelaksana dan periksa susunan penandatangan lembar pengesahan.
+                  </p>
+                </div>
+                <Tahap2TandaTangan
+                  dokumenId={awal.dokumen.id}
+                  nilai={state2}
+                  kerjaSama={state1.kerja_sama}
+                  mitra={mitraTerpilih}
+                  daftarAnggota={awal.daftarAnggota}
+                  daftarPejabat={awal.daftarPejabat}
+                  bisaEdit={awal.bisaEdit}
+                  galatKetua={galat2}
+                  onUbah={(baru) => {
+                    setState2(baru);
+                    const ketua = awal.daftarAnggota.find(
+                      (a) => a.id === baru.ketua_pelaksana_id,
+                    );
+                    if (ketua) {
+                      setState5((panitiaLama) => {
+                        const idx = panitiaLama.findIndex(
+                          (p) =>
+                            p.kelompok === "inti" &&
+                            p.jabatan.toLowerCase() === "ketua pelaksana",
+                        );
+                        const barisKetua: Panitia = {
+                          id: idx >= 0 ? panitiaLama[idx]!.id : "pan-ketua",
+                          kegiatan_id: awal.kegiatan.id,
+                          anggota_id: ketua.id,
+                          nama: ketua.nama,
+                          identitas: ketua.nim ?? "",
+                          prodi: ketua.prodi ?? "",
+                          kelompok: "inti",
+                          sie: null,
+                          jabatan: "Ketua Pelaksana",
+                          urutan: idx >= 0 ? panitiaLama[idx]!.urutan : 5,
+                          dapat_sertifikat: true,
+                        };
+                        if (idx >= 0) {
+                          return panitiaLama.map((p, i) => (i === idx ? barisKetua : p));
+                        }
+                        return [...panitiaLama, barisKetua];
+                      });
+                    }
+                    if (tahap2Skema.safeParse(baru).success) {
+                      jadwalkanAutosave(() =>
+                        aksiSimpanTahap2(awal.kegiatan.id, baru),
+                      );
+                    }
+                  }}
+                />
+              </div>
+            </div>
+          ) : tahapAktif === 2 ? (
+            <div className="space-y-8">
+              <div className="space-y-3">
+                <div className="border-b border-border pb-2">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Bagian 1 · Latar Belakang, Tujuan, dan Sasaran
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Uraikan urgensi kegiatan, daftar tujuan, sasaran peserta, dan perkiraan jumlah peserta.
+                  </p>
+                </div>
+                <Tahap3Narasi
+                  nilai={state3}
+                  bisaEdit={awal.bisaEdit}
+                  galat={galat3}
+                  onUbah={(baru) => {
+                    setState3(baru);
+                    setState1((s1) => ({ ...s1, target_peserta: baru.target_peserta }));
+                    if (tahap3Skema.safeParse(baru).success) {
+                      jadwalkanAutosave(() =>
+                        aksiSimpanTahap3(awal.kegiatan.id, baru),
+                      );
+                    }
+                  }}
+                />
+              </div>
+
+              <div className="space-y-3 border-t border-border pt-6">
+                <div className="border-b border-border pb-2">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Bagian 2 · Waktu &amp; Tempat Pelaksanaan
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Tambahkan tanggal, jam pelaksanaan, dan lokasi atau tautan kegiatan.
+                  </p>
+                </div>
+                <Tahap4Waktu
+                  jadwal={state4}
+                  bisaEdit={awal.bisaEdit}
+                  galat={galat4}
+                  onUbah={(baru) => {
+                    setState4(baru);
+                    if (tahap4Skema.safeParse({ jadwal_pelaksanaan: baru }).success) {
+                      jadwalkanAutosave(() =>
+                        aksiSimpanTahap4(awal.kegiatan.id, {
+                          jadwal_pelaksanaan: baru,
+                        }),
+                      );
+                    }
+                  }}
+                />
+              </div>
+            </div>
           ) : tahapAktif === 3 ? (
-            <Tahap3Narasi
-              nilai={state3}
-              bisaEdit={awal.bisaEdit}
-              galat={galat3}
-              onUbah={(baru) => {
-                setState3(baru);
-                setState1((s1) => ({ ...s1, target_peserta: baru.target_peserta }));
-                if (tahap3Skema.safeParse(baru).success) {
-                  jadwalkanAutosave(() =>
-                    aksiSimpanTahap3(awal.kegiatan.id, baru),
-                  );
-                }
-              }}
-            />
+            <div className="space-y-8">
+              <div className="space-y-3">
+                <div className="border-b border-border pb-2">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Bagian 1 · Susunan Kepanitiaan
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Atur panitia inti dan koordinator/anggota tiap sie pelaksana.
+                  </p>
+                </div>
+                <Tahap5Panitia
+                  kegiatanId={awal.kegiatan.id}
+                  panitia={state5}
+                  daftarAnggota={awal.daftarAnggota}
+                  bisaEdit={awal.bisaEdit}
+                  bolehEditSteering={bolehEditSteering}
+                  onUbah={(baru) => {
+                    setState5(baru);
+                    jadwalkanAutosave(() =>
+                      aksiSimpanTahap5(awal.kegiatan.id, { panitia: baru }),
+                    );
+                  }}
+                />
+              </div>
+
+              <div className="space-y-3 border-t border-border pt-6">
+                <div className="border-b border-border pb-2">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Bagian 2 · Rencana Anggaran Biaya (RAB)
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Catat pemasukan dan pengeluaran per sie, lalu unduh Excel jika diperlukan.
+                  </p>
+                </div>
+                <Tahap6Rab
+                  kegiatanId={awal.kegiatan.id}
+                  items={state6}
+                  targetPeserta={state3.target_peserta}
+                  kerjaSama={state1.kerja_sama}
+                  mitraNama={mitraTerpilih?.nama ?? null}
+                  bisaEdit={awal.bisaEdit}
+                  onSebelumUnduh={() =>
+                    simpanSekarang(() =>
+                      aksiSimpanTahap6(awal.kegiatan.id, { rabitem: state6 }),
+                    )
+                  }
+                  onUbah={(baru) => {
+                    setState6(baru);
+                    if (tahap6Skema.safeParse({ rabitem: baru }).success) {
+                      jadwalkanAutosave(() =>
+                        aksiSimpanTahap6(awal.kegiatan.id, { rabitem: baru }),
+                      );
+                    }
+                  }}
+                />
+              </div>
+            </div>
           ) : tahapAktif === 4 ? (
-            <Tahap4Waktu
-              jadwal={state4}
-              bisaEdit={awal.bisaEdit}
-              galat={galat4}
-              onUbah={(baru) => {
-                setState4(baru);
-                if (tahap4Skema.safeParse({ jadwal_pelaksanaan: baru }).success) {
-                  jadwalkanAutosave(() =>
-                    aksiSimpanTahap4(awal.kegiatan.id, {
-                      jadwal_pelaksanaan: baru,
-                    }),
-                  );
-                }
-              }}
-            />
-          ) : tahapAktif === 5 ? (
-            <Tahap5Panitia
-              kegiatanId={awal.kegiatan.id}
-              panitia={state5}
-              daftarAnggota={awal.daftarAnggota}
-              bisaEdit={awal.bisaEdit}
-              bolehEditSteering={bolehEditSteering}
-              onUbah={(baru) => {
-                setState5(baru);
-                jadwalkanAutosave(() =>
-                  aksiSimpanTahap5(awal.kegiatan.id, { panitia: baru }),
-                );
-              }}
-            />
-          ) : tahapAktif === 6 ? (
-            <Tahap6Rab
-              kegiatanId={awal.kegiatan.id}
-              items={state6}
-              targetPeserta={state3.target_peserta}
-              kerjaSama={state1.kerja_sama}
-              mitraNama={mitraTerpilih?.nama ?? null}
-              bisaEdit={awal.bisaEdit}
-              onSebelumUnduh={() =>
-                simpanSekarang(() =>
-                  aksiSimpanTahap6(awal.kegiatan.id, { rabitem: state6 }),
-                )
-              }
-              onUbah={(baru) => {
-                setState6(baru);
-                if (tahap6Skema.safeParse({ rabitem: baru }).success) {
-                  jadwalkanAutosave(() =>
-                    aksiSimpanTahap6(awal.kegiatan.id, { rabitem: baru }),
-                  );
-                }
-              }}
-            />
-          ) : tahapAktif === 7 ? (
-            <Tahap7Acara
-              kegiatanId={awal.kegiatan.id}
-              persiapan={state7.persiapan}
-              rundown={state7.rundown}
-              jadwalPelaksanaan={state4}
-              panitia={state5}
-              bisaEdit={awal.bisaEdit}
-              onUbah={(baru) => {
-                setState7(baru);
-                if (tahap7Skema.safeParse(baru).success) {
-                  jadwalkanAutosave(() =>
-                    aksiSimpanTahap7(awal.kegiatan.id, baru),
-                  );
-                }
-              }}
-            />
-          ) : tahapAktif === 8 ? (
-            <Tahap8Lampiran
-              kegiatanId={awal.kegiatan.id}
-              lampiran={state8}
-              linimasa={linimasa}
-              bisaEdit={awal.bisaEdit}
-              onUbah={setState8}
-            />
-          ) : tahapAktif === 9 ? (
-            <Tahap9Review
-              kegiatan={kegiatanTerkini}
-              departemenNama={awal.departemenNama}
-              mitraNama={mitraTerpilih?.nama ?? null}
-              dokumen={dokumenTerkini}
-              penandatangan={state2.penandatangan}
-              panitia={state5}
-              jadwal={jadwalGabungan}
-              rabitem={state6}
-              lampiran={state8}
-              bisaEdit={awal.bisaEdit}
-              onEditTahap={(t) => void pindahKeTahap(t)}
-            />
+            <div className="space-y-8">
+              <div className="space-y-3">
+                <div className="border-b border-border pb-2">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Bagian 1 · Susunan Acara &amp; Persiapan
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Isi jadwal pra-acara dan rundown hari H; linimasa tersusun otomatis.
+                  </p>
+                </div>
+                <Tahap7Acara
+                  kegiatanId={awal.kegiatan.id}
+                  persiapan={state7.persiapan}
+                  rundown={state7.rundown}
+                  jadwalPelaksanaan={state4}
+                  panitia={state5}
+                  bisaEdit={awal.bisaEdit}
+                  onUbah={(baru) => {
+                    setState7(baru);
+                    if (tahap7Skema.safeParse(baru).success) {
+                      jadwalkanAutosave(() =>
+                        aksiSimpanTahap7(awal.kegiatan.id, baru),
+                      );
+                    }
+                  }}
+                />
+              </div>
+
+              <div className="space-y-3 border-t border-border pt-6">
+                <div className="border-b border-border pb-2">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Bagian 2 · Lampiran Dokumen &amp; Desain
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Unggah CV pemateri, flyer, banner, dan sertifikat (JPG, PNG, atau PDF).
+                  </p>
+                </div>
+                <Tahap8Lampiran
+                  kegiatanId={awal.kegiatan.id}
+                  lampiran={state8}
+                  linimasa={linimasa}
+                  bisaEdit={awal.bisaEdit}
+                  onUbah={setState8}
+                />
+              </div>
+            </div>
           ) : (
-            <Tahap10Submit
-              kegiatan={kegiatanTerkini}
-              dokumen={dokumenTerkini}
-              penandatangan={state2.penandatangan}
-              panitia={state5}
-              jadwal={jadwalGabungan}
-              rabitem={state6}
-              lampiran={state8}
-              bisaEdit={awal.bisaEdit}
-              onLompatTahap={(t) => void pindahKeTahap(t)}
-            />
+            <div className="space-y-8">
+              <div className="print:hidden space-y-3 rounded-xl border border-border bg-muted/20 p-4">
+                <div className="border-b border-border pb-2">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Bagian 1 · Kelengkapan &amp; Pengajuan Proposal ke BPH
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Pastikan seluruh bagian inti sudah lengkap sebelum mengirim ke BPH.
+                  </p>
+                </div>
+                <Tahap10Submit
+                  kegiatan={kegiatanTerkini}
+                  dokumen={dokumenTerkini}
+                  penandatangan={state2.penandatangan}
+                  panitia={state5}
+                  jadwal={jadwalGabungan}
+                  rabitem={state6}
+                  lampiran={state8}
+                  bisaEdit={awal.bisaEdit}
+                  onLompatTahap={(t) => void pindahKeTahap(t)}
+                />
+              </div>
+
+              <div className="space-y-3">
+                <div className="border-b border-border pb-2 print:hidden">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Bagian 2 · Pratinjau Dokumen Resmi &amp; Cetak PDF
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Periksa tampilan halaman demi halaman sebelum dicetak atau disimpan PDF.
+                  </p>
+                </div>
+                <Tahap9Review
+                  kegiatan={kegiatanTerkini}
+                  departemenNama={awal.departemenNama}
+                  mitraNama={mitraTerpilih?.nama ?? null}
+                  dokumen={dokumenTerkini}
+                  penandatangan={state2.penandatangan}
+                  panitia={state5}
+                  jadwal={jadwalGabungan}
+                  rabitem={state6}
+                  lampiran={state8}
+                  bisaEdit={awal.bisaEdit}
+                  onEditTahap={(t) => void pindahKeTahap(t)}
+                />
+              </div>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -735,12 +876,12 @@ export function KerangkaWizard({
                 ? "Tersimpan"
                 : statusSimpan === "gagal"
                   ? "Gagal simpan"
-                  : `Langkah ${tahapAktif}/10`}
+                  : `Tahap ${tahapAktif}/5`}
           </span>
 
           <Button
             type="button"
-            disabled={tahapAktif >= 10}
+            disabled={tahapAktif >= 5}
             onClick={() => void pindahKeTahap(tahapAktif + 1)}
             className="min-h-11 gap-1.5 px-4"
           >

@@ -32,6 +32,7 @@ import {
   type RingkasanKartuDashboard,
   type RingkasanProkerItem,
 } from "@/lib/data/proker-helpers";
+import { normalisasiTahapWizard } from "@/lib/data/wizard-helpers";
 import { formatTanggalPendek } from "@/lib/format/indonesia";
 import type { OrganisasiMitra } from "@/lib/types/database";
 
@@ -100,15 +101,23 @@ export function DashboardDepartemen({
         <button
           type="button"
           onClick={() => toggleFilter("draft")}
-          className={`rounded-xl border bg-card p-4 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-            filterStatus === "draft" ? "border-primary ring-1 ring-primary" : "border-border"
+          className={`rounded-xl border bg-card p-4 text-left shadow-xs transition-all hover:border-primary/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            filterStatus === "draft" ? "border-primary ring-2 ring-primary/25" : "border-border"
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
             <span>Draft</span>
-            <FileEdit className="size-4" aria-hidden="true" />
+            <span
+              className="flex size-7 items-center justify-center rounded-lg"
+              style={{
+                backgroundColor: "var(--status-draft-bg)",
+                color: "var(--status-draft-fg)",
+              }}
+            >
+              <FileEdit className="size-4" aria-hidden="true" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-semibold text-foreground">
+          <p className="mt-2 text-2xl font-bold text-foreground">
             {ringkasan.draft}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">Belum diajukan</p>
@@ -117,17 +126,25 @@ export function DashboardDepartemen({
         <button
           type="button"
           onClick={() => toggleFilter("menunggu_bph")}
-          className={`rounded-xl border bg-card p-4 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          className={`rounded-xl border bg-card p-4 text-left shadow-xs transition-all hover:border-primary/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             filterStatus === "menunggu_bph"
-              ? "border-primary ring-1 ring-primary"
+              ? "border-primary ring-2 ring-primary/25"
               : "border-border"
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
             <span>Menunggu BPH</span>
-            <Clock className="size-4" aria-hidden="true" />
+            <span
+              className="flex size-7 items-center justify-center rounded-lg"
+              style={{
+                backgroundColor: "var(--status-diajukan-bg)",
+                color: "var(--status-diajukan-fg)",
+              }}
+            >
+              <Clock className="size-4" aria-hidden="true" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-semibold text-foreground">
+          <p className="mt-2 text-2xl font-bold text-foreground">
             {ringkasan.menungguBph}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">Sedang diperiksa</p>
@@ -141,15 +158,17 @@ export function DashboardDepartemen({
             backgroundColor: "var(--status-revisi-bg)",
             color: "var(--status-revisi-fg)",
           }}
-          className={`rounded-xl border p-4 text-left transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          className={`rounded-xl border p-4 text-left shadow-xs transition-all hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             filterStatus === "revisi"
               ? "border-current ring-2 ring-current/40"
-              : "border-current/25"
+              : "border-current/30"
           }`}
         >
           <div className="flex items-center justify-between text-xs font-semibold">
             <span>Perlu Revisi</span>
-            <AlertTriangle className="size-4" aria-hidden="true" />
+            <span className="flex size-7 items-center justify-center rounded-lg bg-card/70">
+              <AlertTriangle className="size-4" aria-hidden="true" />
+            </span>
           </div>
           <p className="mt-2 text-2xl font-bold">{ringkasan.perluRevisi}</p>
           <p className="mt-1 text-xs font-medium">
@@ -162,17 +181,25 @@ export function DashboardDepartemen({
         <button
           type="button"
           onClick={() => toggleFilter("selesai")}
-          className={`rounded-xl border bg-card p-4 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          className={`rounded-xl border bg-card p-4 text-left shadow-xs transition-all hover:border-primary/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             filterStatus === "selesai"
-              ? "border-primary ring-1 ring-primary"
+              ? "border-primary ring-2 ring-primary/25"
               : "border-border"
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+          <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
             <span>Selesai</span>
-            <CheckCircle2 className="size-4" aria-hidden="true" />
+            <span
+              className="flex size-7 items-center justify-center rounded-lg"
+              style={{
+                backgroundColor: "var(--status-selesai-bg)",
+                color: "var(--status-selesai-fg)",
+              }}
+            >
+              <CheckCircle2 className="size-4" aria-hidden="true" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-semibold text-foreground">
+          <p className="mt-2 text-2xl font-bold text-foreground">
             {ringkasan.selesai}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">Disetujui / arsip</p>
@@ -324,7 +351,7 @@ export function DashboardDepartemen({
                       <div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-primary">
                         <span>
                           {bisaEdit
-                            ? `Lanjut Wizard (Tahap ${item.tahapFormTerakhir}/10)`
+                            ? `Lanjut Wizard (Tahap ${normalisasiTahapWizard(item.tahapFormTerakhir)}/5)`
                             : "Lihat Status & Detail"}
                         </span>
                         <ArrowRight className="size-4" aria-hidden="true" />

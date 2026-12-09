@@ -74,6 +74,7 @@ function TombolEdit({
 
 export function Tahap9Review({
   kegiatan,
+  departemenNama,
   mitraNama,
   dokumen,
   penandatangan,
@@ -84,6 +85,27 @@ export function Tahap9Review({
   bisaEdit,
   onEditTahap,
 }: Tahap9Props) {
+  const teksDepartemen = departemenNama.trim();
+  const labelDepartemenPengaju = teksDepartemen
+    ? /^departemen\b/i.test(teksDepartemen)
+      ? teksDepartemen
+      : `Departemen ${teksDepartemen}`
+    : null;
+  const tanggalAcuanHeader = new Date(dokumen.diperbarui_pada);
+  const bulanPengajuan = new Intl.DateTimeFormat("id-ID", {
+    month: "long",
+    timeZone: "Asia/Jakarta",
+  }).format(tanggalAcuanHeader);
+  const tahunPengajuan = new Intl.DateTimeFormat("id-ID", {
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  }).format(tanggalAcuanHeader);
+  const headerNaskah = {
+    namaKegiatan: kegiatan.nama,
+    organisasi: "HIMTEKBI",
+    bulanTahun: `${bulanPengajuan} - ${tahunPengajuan}`,
+  };
+
   const periksa = periksaKelengkapanProposal({
     kegiatan,
     dokumen,
@@ -280,12 +302,15 @@ export function Tahap9Review({
             {/* Judul & Tema Kegiatan (Rata Kiri agak ke atas, margin kiri 3cm) */}
             <div className="mt-12 mb-auto py-4 pr-[1.5cm] pl-[1.5cm] text-left sm:mt-16 sm:pr-[2cm] sm:pl-[3cm] print:mt-16 print:pr-[2cm] print:pl-[3cm]">
               <h2
-                className="text-[24pt] font-black italic leading-tight tracking-tight text-naskah-tinta"
+                className="text-[24pt] font-black not-italic leading-tight tracking-tight text-naskah-tinta"
                 style={{ fontFamily: '"Arial Black", Arial, sans-serif' }}
               >
                 {kegiatan.nama}
               </h2>
-              <p className="mt-6 max-w-xl text-[13pt] leading-relaxed text-naskah-tinta">
+              <p
+                className="mt-6 max-w-xl text-[16pt] leading-relaxed text-naskah-tinta"
+                style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
+              >
                 &ldquo;{kegiatan.tema || "-"}&rdquo;
               </p>
             </div>
@@ -294,6 +319,7 @@ export function Tahap9Review({
             <div className="shrink-0 space-y-6">
               <div className="pr-[1.5cm] pl-[1.5cm] text-left text-[12pt] leading-relaxed text-naskah-tinta sm:pr-[2cm] sm:pl-[3cm] print:pr-[2cm] print:pl-[3cm]">
                 <p>Diajukan Oleh:</p>
+                {labelDepartemenPengaju ? <p>{labelDepartemenPengaju}</p> : null}
                 <p>Himpunan Mahasiswa Teknologi dan Bisnis</p>
                 {kegiatan.kerja_sama && mitraNama ? (
                   <p className="text-[11pt]">Bekerja sama dengan: {mitraNama}</p>
@@ -320,23 +346,26 @@ export function Tahap9Review({
           {/* Halaman 2: Lembar Pengesahan Proposal */}
           <LembarPratinjauA4
             labelHalaman="Halaman 2 · Lembar Pengesahan"
+            headerNaskah={headerNaskah}
             pecahHalamanSetelah
           >
             <section className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex-1 text-center">
-                  <h3 className="text-[14pt] font-bold uppercase">
-                    LEMBAR PENGESAHAN PROPOSAL
-                  </h3>
-                  <p className="text-[14pt] font-bold italic uppercase">
-                    {kegiatan.nama}
-                  </p>
+              {bisaEdit ? (
+                <div className="flex justify-end print:hidden">
+                  <TombolEdit
+                    tahap={1}
+                    bisaEdit={bisaEdit}
+                    onEditTahap={onEditTahap}
+                  />
                 </div>
-                <TombolEdit
-                  tahap={2}
-                  bisaEdit={bisaEdit}
-                  onEditTahap={onEditTahap}
-                />
+              ) : null}
+              <div className="text-center">
+                <h3 className="text-[14pt] font-bold uppercase">
+                  LEMBAR PENGESAHAN PROPOSAL
+                </h3>
+                <p className="text-[14pt] font-bold italic uppercase">
+                  {kegiatan.nama}
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-x-6 pt-4 text-center text-[11.5pt]">
@@ -351,41 +380,37 @@ export function Tahap9Review({
 
               <div className="grid grid-cols-2 gap-x-6 gap-y-7 text-center text-[11.5pt]">
                 {ttdHima ? (
-                  <div className="break-inside-avoid">
-                    <p>{ttdHima.jabatan}</p>
-                    <div className="h-14" />
-                    <p className="font-bold">({ttdHima.nama})</p>
-                    <p>{ttdHima.identitas || "-"}</p>
-                  </div>
+                  <BlokTtdPengesahan
+                    jabatan={ttdHima.jabatan}
+                    nama={ttdHima.nama}
+                    identitas={ttdHima.identitas}
+                  />
                 ) : null}
 
                 {ttdKetua ? (
-                  <div className="break-inside-avoid">
-                    <p>Ketua Panitia</p>
-                    <div className="h-14" />
-                    <p className="font-bold">({ttdKetua.nama})</p>
-                    <p>{ttdKetua.identitas || "-"}</p>
-                  </div>
+                  <BlokTtdPengesahan
+                    jabatan="Ketua Panitia"
+                    nama={ttdKetua.nama}
+                    identitas={ttdKetua.identitas}
+                  />
                 ) : null}
 
                 {ttdDpm ? (
-                  <div className="break-inside-avoid">
-                    <p>Mengetahui,</p>
-                    <p>{ttdDpm.jabatan}</p>
-                    <div className="h-14" />
-                    <p className="font-bold">({ttdDpm.nama})</p>
-                    <p>{ttdDpm.identitas || "-"}</p>
-                  </div>
+                  <BlokTtdPengesahan
+                    pengantar="Mengetahui,"
+                    jabatan={ttdDpm.jabatan}
+                    nama={ttdDpm.nama}
+                    identitas={ttdDpm.identitas}
+                  />
                 ) : null}
 
                 {ttdBem ? (
-                  <div className="break-inside-avoid">
-                    <p>Penanggungjawab Kegiatan,</p>
-                    <p>{ttdBem.jabatan}</p>
-                    <div className="h-14" />
-                    <p className="font-bold">({ttdBem.nama})</p>
-                    <p>{ttdBem.identitas || "-"}</p>
-                  </div>
+                  <BlokTtdPengesahan
+                    pengantar="Penanggungjawab Kegiatan,"
+                    jabatan={ttdBem.jabatan}
+                    nama={ttdBem.nama}
+                    identitas={ttdBem.identitas}
+                  />
                 ) : null}
               </div>
 
@@ -394,12 +419,12 @@ export function Tahap9Review({
                   <p>Menyetujui,</p>
                   <div className="grid grid-cols-2 gap-x-6 gap-y-7">
                     {ttdMenyetujui.map((p) => (
-                      <div key={p.id} className="break-inside-avoid">
-                        <p>{p.jabatan}</p>
-                        <div className="h-14" />
-                        <p className="font-bold">({p.nama})</p>
-                        <p>{p.identitas || "-"}</p>
-                      </div>
+                      <BlokTtdPengesahan
+                        key={p.id}
+                        jabatan={p.jabatan}
+                        nama={p.nama}
+                        identitas={p.identitas}
+                      />
                     ))}
                   </div>
                 </div>
@@ -410,21 +435,32 @@ export function Tahap9Review({
           {/* Halaman 3: Judul, Tema, A. Latar Belakang s/d D. Waktu Pelaksanaan */}
           <LembarPratinjauA4
             labelHalaman="Halaman 3 · Narasi & Waktu Pelaksanaan (A–D)"
+            headerNaskah={headerNaskah}
             pecahHalamanSetelah
           >
             {/* Judul & Tema Isi */}
             <section className="space-y-1 text-center">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="flex-1 text-[12pt] font-bold italic">
-                  {kegiatan.nama}
-                </h3>
-                <TombolEdit
-                  tahap={1}
-                  bisaEdit={bisaEdit}
-                  onEditTahap={onEditTahap}
-                />
-              </div>
-              <p className="text-[12pt]">&ldquo;{kegiatan.tema || "-"}&rdquo;</p>
+              {bisaEdit ? (
+                <div className="flex justify-end print:hidden">
+                  <TombolEdit
+                    tahap={1}
+                    bisaEdit={bisaEdit}
+                    onEditTahap={onEditTahap}
+                  />
+                </div>
+              ) : null}
+              <h3
+                className="text-center text-[12pt] font-bold not-italic"
+                style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
+              >
+                {kegiatan.nama}
+              </h3>
+              <p
+                className="text-center text-[12pt]"
+                style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
+              >
+                &ldquo;{kegiatan.tema || "-"}&rdquo;
+              </p>
             </section>
 
             {/* A. Latar Belakang, B. Tujuan, C. Sasaran */}
@@ -435,7 +471,7 @@ export function Tahap9Review({
                     A. Latar Belakang Kegiatan
                   </h3>
                   <TombolEdit
-                    tahap={3}
+                    tahap={2}
                     bisaEdit={bisaEdit}
                     onEditTahap={onEditTahap}
                   />
@@ -471,7 +507,7 @@ export function Tahap9Review({
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[12pt] font-bold">D. Waktu Pelaksanaan</h3>
                 <TombolEdit
-                  tahap={4}
+                  tahap={2}
                   bisaEdit={bisaEdit}
                   onEditTahap={onEditTahap}
                 />
@@ -506,6 +542,7 @@ export function Tahap9Review({
           {/* Halaman 4: E. Susunan Panitia & F. Rencana Anggaran Dana */}
           <LembarPratinjauA4
             labelHalaman="Halaman 4 · Susunan Panitia & Rencana Anggaran Dana (E–F)"
+            headerNaskah={headerNaskah}
             pecahHalamanSetelah
           >
             {/* E. Susunan Panitia */}
@@ -513,7 +550,7 @@ export function Tahap9Review({
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[12pt] font-bold">E. Susunan Panitia</h3>
                 <TombolEdit
-                  tahap={5}
+                  tahap={3}
                   bisaEdit={bisaEdit}
                   onEditTahap={onEditTahap}
                 />
@@ -568,7 +605,7 @@ export function Tahap9Review({
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[12pt] font-bold">F. Rencana Anggaran Dana</h3>
                 <TombolEdit
-                  tahap={6}
+                  tahap={3}
                   bisaEdit={bisaEdit}
                   onEditTahap={onEditTahap}
                 />
@@ -726,6 +763,7 @@ export function Tahap9Review({
           {/* Halaman 5: G. Susunan Acara & H. Penutup */}
           <LembarPratinjauA4
             labelHalaman="Halaman 5 · Susunan Acara & Penutup (G–H)"
+            headerNaskah={headerNaskah}
             pecahHalamanSetelah
           >
             {/* G. Susunan Acara */}
@@ -733,7 +771,7 @@ export function Tahap9Review({
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[12pt] font-bold">G. Susunan Acara</h3>
                 <TombolEdit
-                  tahap={7}
+                  tahap={4}
                   bisaEdit={bisaEdit}
                   onEditTahap={onEditTahap}
                 />
@@ -812,12 +850,15 @@ export function Tahap9Review({
           </LembarPratinjauA4>
 
           {/* Halaman 6: LAMPIRAN */}
-          <LembarPratinjauA4 labelHalaman="Halaman 6 · Lampiran">
+          <LembarPratinjauA4
+            labelHalaman="Halaman 6 · Lampiran"
+            headerNaskah={headerNaskah}
+          >
             <section className="space-y-5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[12pt] font-bold uppercase">LAMPIRAN</h3>
                 <TombolEdit
-                  tahap={8}
+                  tahap={4}
                   bisaEdit={bisaEdit}
                   onEditTahap={onEditTahap}
                 />
@@ -830,7 +871,7 @@ export function Tahap9Review({
                   <p className="text-muted-foreground">Belum ada jadwal kegiatan.</p>
                 ) : (
                   <div className="overflow-x-auto print:overflow-visible">
-                    <table className="w-full border-collapse border border-naskah-garis text-center text-[9pt] leading-snug">
+                    <table className="w-full border-collapse border border-naskah-garis text-center text-[9pt] leading-snug text-naskah-tinta">
                       <thead>
                         <tr>
                           <th rowSpan={3} className="border border-naskah-garis px-1.5 py-1">
@@ -892,7 +933,7 @@ export function Tahap9Review({
                                     key={`${row.no}-${b.kunci}-${m}`}
                                     className={
                                       aktif
-                                        ? "border border-naskah-garis bg-naskah-hijau-linimasa px-1 py-1 text-[8.5pt] font-semibold text-naskah-putih"
+                                        ? "border border-naskah-garis bg-naskah-hijau-linimasa px-1 py-1 text-[8.5pt] font-semibold text-naskah-tinta"
                                         : "border border-naskah-garis px-1 py-1 text-[8.5pt]"
                                     }
                                   >
@@ -915,6 +956,7 @@ export function Tahap9Review({
                   <p className="font-bold">Lampiran 2. CV. Pemateri</p>
                   <FragmentDaftarLampiran
                     kegiatanId={kegiatan.id}
+                    nomorLampiran={2}
                     daftar={lampiran.filter((l) => l.jenis === "cv_pemateri")}
                     pesanKosong="Belum ada CV pemateri terunggah."
                     tampilkanJenis={false}
@@ -927,6 +969,7 @@ export function Tahap9Review({
                   </p>
                   <FragmentDaftarLampiran
                     kegiatanId={kegiatan.id}
+                    nomorLampiran={3}
                     daftar={lampiran.filter((l) => l.jenis !== "cv_pemateri")}
                     pesanKosong="Belum ada draft desain terunggah."
                     tampilkanJenis
@@ -941,12 +984,42 @@ export function Tahap9Review({
   );
 }
 
+interface HeaderNaskah {
+  namaKegiatan: string;
+  organisasi: string;
+  bulanTahun: string;
+}
+
+function BlokTtdPengesahan({
+  pengantar,
+  jabatan,
+  nama,
+  identitas,
+}: {
+  pengantar?: string;
+  jabatan: string;
+  nama: string;
+  identitas: string | null;
+}) {
+  return (
+    <div className="break-inside-avoid">
+      {pengantar ? <p>{pengantar}</p> : null}
+      <p>{jabatan}</p>
+      <div className="h-20" />
+      <p className="font-bold">({nama})</p>
+      <p>{identitas || "-"}</p>
+    </div>
+  );
+}
+
 function LembarPratinjauA4({
   labelHalaman,
+  headerNaskah,
   pecahHalamanSetelah = false,
   children,
 }: {
   labelHalaman: string;
+  headerNaskah?: HeaderNaskah;
   pecahHalamanSetelah?: boolean;
   children: ReactNode;
 }) {
@@ -961,8 +1034,32 @@ function LembarPratinjauA4({
       <p className="px-1 font-sans text-xs font-medium text-muted-foreground print:hidden">
         {labelHalaman}
       </p>
-      <div className="min-h-[26cm] space-y-6 rounded-lg border border-border bg-naskah-kertas px-5 py-6 shadow-sm sm:pt-[2cm] sm:pr-[2cm] sm:pb-[2cm] sm:pl-[3cm] print:min-h-0 print:rounded-none print:border-0 print:p-0 print:shadow-none">
-        {children}
+      <div className="min-h-[26cm] rounded-lg border border-border bg-naskah-kertas px-5 pt-4 pb-6 shadow-sm sm:pt-[1.2cm] sm:pr-[2cm] sm:pb-[2cm] sm:pl-[3cm] print:min-h-0 print:rounded-none print:border-0 print:p-0 print:shadow-none">
+        <table className="w-full table-fixed border-collapse">
+          {headerNaskah ? (
+            <thead className="table-header-group">
+              <tr>
+                <td className="p-0 pb-4 align-top print:pb-5">
+                  <div
+                    className="text-right text-[9.5pt] italic leading-[1.3] text-naskah-header"
+                    style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
+                  >
+                    <p>{headerNaskah.namaKegiatan}</p>
+                    <p>{headerNaskah.organisasi}</p>
+                    <p>{headerNaskah.bulanTahun}</p>
+                  </div>
+                </td>
+              </tr>
+            </thead>
+          ) : null}
+          <tbody>
+            <tr>
+              <td className="p-0 align-top">
+                <div className="space-y-6">{children}</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   );
@@ -1062,11 +1159,13 @@ function labelJenisLampiran(jenis: Lampiran["jenis"]): string {
 
 function FragmentDaftarLampiran({
   kegiatanId,
+  nomorLampiran,
   daftar,
   pesanKosong,
   tampilkanJenis,
 }: {
   kegiatanId: string;
+  nomorLampiran: number;
   daftar: Lampiran[];
   pesanKosong: string;
   tampilkanJenis: boolean;
@@ -1076,31 +1175,37 @@ function FragmentDaftarLampiran({
   }
 
   return (
-    <div className="space-y-4">
-      {daftar.map((item) => {
+    <div className="space-y-6">
+      {daftar.map((item, idx) => {
         const urlBerkas = `/api/proker/${kegiatanId}/lampiran/${item.id}`;
-        const judulItem = tampilkanJenis
+        const namaItem = tampilkanJenis
           ? `${labelJenisLampiran(item.jenis)} — ${item.label}`
           : item.label;
+        const judulItem = `Lampiran ${nomorLampiran}.${idx + 1} ${namaItem}`;
 
         if (apakahGambarLampiran(item.file_path)) {
           return (
             <figure
               key={item.id}
-              className="break-inside-avoid space-y-2 rounded border border-naskah-garis/30 p-3 text-center"
+              className="break-inside-avoid space-y-2 text-center"
             >
-              <figcaption className="text-[11pt] font-semibold">
+              <div className="mx-auto inline-block max-w-full overflow-hidden border border-naskah-garis bg-naskah-kertas">
+                <Image
+                  src={urlBerkas}
+                  alt={judulItem}
+                  unoptimized
+                  loading="eager"
+                  width={1200}
+                  height={900}
+                  className="mx-auto block h-auto max-h-[14cm] w-auto max-w-full object-contain"
+                />
+              </div>
+              <figcaption
+                className="text-center text-[11pt] font-normal text-naskah-tinta"
+                style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
+              >
                 {judulItem}
               </figcaption>
-              <Image
-                src={urlBerkas}
-                alt={item.label}
-                unoptimized
-                loading="eager"
-                width={1200}
-                height={900}
-                className="mx-auto h-auto max-h-[14cm] w-auto max-w-full object-contain"
-              />
             </figure>
           );
         }
