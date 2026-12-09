@@ -4,13 +4,13 @@ import {
   Bell,
   CheckCheck,
   ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   FlaskConical,
   KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
   Users,
   X,
 } from "lucide-react";
@@ -288,11 +288,26 @@ export function KerangkaWorkspace({
     <div className="flex min-h-dvh bg-background text-foreground print:block print:min-h-0 print:bg-transparent">
       {/* Sidebar Desktop (dapat diperkecil & diperlebar) */}
       <aside
-        className={`hidden shrink-0 border-r border-sidebar-border bg-sidebar transition-[width] duration-200 lg:block print:hidden ${
+        className={`relative z-40 hidden shrink-0 border-r border-sidebar-border bg-sidebar transition-[width] duration-200 lg:block print:hidden ${
           sidebarCiut ? "w-20" : "w-64"
         }`}
       >
-        <div className="sticky top-0 h-dvh">{renderIsiSidebar(sidebarCiut)}</div>
+        <div className="sticky top-0 h-dvh">
+          {renderIsiSidebar(sidebarCiut)}
+          <button
+            type="button"
+            onClick={() => setSidebarCiut((v) => !v)}
+            aria-label={sidebarCiut ? "Perlebar sidebar" : "Perkecil sidebar"}
+            title={sidebarCiut ? "Perlebar sidebar" : "Perkecil sidebar"}
+            className="absolute top-4 -right-4 z-40 flex size-8 items-center justify-center rounded-full border border-sidebar-border bg-card text-muted-foreground shadow-sm transition-all hover:scale-105 hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {sidebarCiut ? (
+              <ChevronsRight className="size-4" aria-hidden="true" />
+            ) : (
+              <ChevronsLeft className="size-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </aside>
 
       {/* Drawer Mobile */}
@@ -335,21 +350,6 @@ export function KerangkaWorkspace({
               className="min-h-11 min-w-11 lg:hidden"
             >
               <Menu className="size-5" />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => setSidebarCiut((v) => !v)}
-              aria-label={sidebarCiut ? "Perlebar sidebar" : "Perkecil sidebar"}
-              title={sidebarCiut ? "Perlebar sidebar" : "Perkecil sidebar"}
-              className="hidden min-h-11 min-w-11 lg:inline-flex"
-            >
-              {sidebarCiut ? (
-                <PanelLeftOpen className="size-5" aria-hidden="true" />
-              ) : (
-                <PanelLeftClose className="size-5" aria-hidden="true" />
-              )}
             </Button>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-foreground lg:hidden">
